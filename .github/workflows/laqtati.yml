@@ -1,0 +1,113 @@
+name: لقطتي — اصنع فيديو
+
+on:
+  workflow_dispatch:
+    inputs:
+      command:
+        description: "الأمر: ماذا تريد في الفيديو؟ (مثال: قصة سرقة بنك حقيقية، دقيقة)"
+        required: true
+        type: string
+      type:
+        description: "النوع"
+        required: true
+        type: choice
+        default: true_story
+        options:
+          - true_story
+          - question
+          - product_ad
+          - platform
+      seconds:
+        description: "المدة بالثواني تقريباً"
+        required: true
+        type: choice
+        default: "60"
+        options: ["30", "45", "60", "90", "120"]
+      voice:
+        description: "الصوت (حامد افتراضياً)"
+        required: true
+        type: choice
+        default: ar-SA-HamedNeural
+        options:
+          - ar-SA-HamedNeural
+          - ar-AE-HamdanNeural
+          - ar-JO-TaimNeural
+          - ar-KW-FahedNeural
+          - ar-QA-MoazNeural
+          - ar-DZ-IsmaelNeural
+      orientation:
+        description: "الاتجاه: vertical لتيك توك، horizontal ليوتيوب"
+        required: true
+        type: choice
+        default: vertical
+        options: [vertical, horizontal]
+      script:
+        description: "نص جاهز اختياري: سطر لكل مشهد ثم || ثم كلمات بحث إنجليزية للقطة. اتركه فارغاً ليُكتب النص تلقائياً"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: laqtati
+  cancel-in-progress: false
+
+jobs:
+  make-video:
+    name: صنع الفيديو
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: تثبيت ffmpeg والمكتبات
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install -q -r requirements.txt
+
+      - name: صنع الفيديو من الأمر
+        env:
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+          LAQTATI_COMMAND: ${{ inputs.command }}
+          LAQTATI_SCRIPT: ${{ inputs.script }}
+        run: |
+          python3 laqtati.py \
+            --command "$LAQTATI_COMMAND" \
+            --type "${{ inputs.type }}" \
+            --seconds "${{ inputs.seconds }}" \
+            --voice "${{ inputs.voice }}" \
+            --orientation "${{ inputs.orientation }}" \
+            --script "$LAQTATI_SCRIPT" \
+            --outdir output
+
+      - name: ملخص
+        run: |
+          {
+            echo "## ✅ فيديو لقطتي جاهز"
+            echo ""
+            echo "حمّله من قسم **Artifacts** أسفل هذه الصفحة: \`laqtati-video\`"
+            echo ""
+            cat output/caption.md
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: رفع الفيديو للتحميل
+        uses: actions/upload-artifact@v4
+        with:
+          name: laqtati-video
+          path: |
+            output/laqtati_video.mp4
+            output/caption.md
+            output/report.json
+          retention-days: 30
+          if-no-files-found: error
