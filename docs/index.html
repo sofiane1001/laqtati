@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لقطتي — فيديو من أمر واحد</title>
+<style>
+  body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#050b1d;color:#eef2ff;
+       min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+  .card{max-width:560px;text-align:center;background:#0a1430;border:1px solid #22315f;
+        border-radius:24px;padding:36px 28px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  img{width:150px;height:150px;border-radius:32px}
+  h1{color:#f2c14e;margin:14px 0 6px;font-size:2.4rem}
+  p{line-height:1.9;color:#c4cdf0}
+  .rules{text-align:right;line-height:2;color:#c4cdf0;margin:18px 0;padding-inline-start:22px}
+  a.btn{display:inline-block;background:linear-gradient(135deg,#f2c14e,#d99a1f);color:#1a1200;
+        font-weight:800;font-size:1.15rem;padding:15px 34px;border-radius:999px;text-decoration:none;margin-top:8px}
+  .small{font-size:.85rem;color:#7f8cbd;margin-top:16px;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="card">
+  <img src="logo.webp" alt="شعار لقطتي">
+  <h1>لقطتي</h1>
+  <p>أمر واحد يتحول إلى فيديو كامل: نص بالفصحى ببداية صادمة، لقطات حقيقية متحركة،
+     تعليق صوتي، ومزامنة دقيقة بين الصوت والصورة.</p>
+  <ul class="rules">
+    <li>🎬 لقطات فيديو حقيقية متحركة، لا صور ثابتة</li>
+    <li>🎙️ تعليق صوتي عربي فصيح</li>
+    <li>⏱️ مدة كل مشهد تساوي مدة صوته بالضبط</li>
+    <li>📱 عمودي لتيك توك أو أفقي ليوتيوب</li>
+  </ul>
+  <a class="btn" id="run" href="#">▶ اصنع فيديو الآن</a>
+  <p class="small">هذه الصفحة باب فقط: الصنع نفسه يجري في GitHub Actions داخل المستودع،
+     ويظهر الفيديو للتحميل في قسم Artifacts عند جهوزه.</p>
+</div>
+<script>
+  // يشتق رابط صفحة التشغيل من عنوان GitHub Pages نفسه
+  const owner = location.hostname.split('.')[0];
+  const repo = location.pathname.split('/').filter(Boolean)[0] || '';
+  document.getElementById('run').href =
+    `https://github.com/${owner}/${repo}/actions/workflows/laqtati.yml`;
+</script>
+</body>
+</html>
